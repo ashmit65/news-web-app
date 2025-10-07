@@ -9,23 +9,33 @@ export default function Home({language,q}) {
   let [page, setPage] = useState(1)
 
   async function getAPIData() {
-    let response = await fetch(
-        `https://newsapi.org/v2/everything?q=${q}&pageSize=${size}&sortBy=publishedA&language=${language}&apiKey=710e24d8e72f42ddbe3298d0d003c091`
-    );
-    response = await response.json();
-    if(response.articles){
-      setArticles(response.articles.filter((x)=>x.title!=="[Removed]"))
-      setTotalResults(response.totalResults)
+    try {
+      const url = `/api/news?q=${encodeURIComponent(q)}&page=1&pageSize=${size}&language=${language}`
+      let response = await fetch(url)
+      response = await response.json()
+      if (response.articles) {
+        setArticles(response.articles.filter((x) => x.title !== "[Removed]"))
+        setTotalResults(response.totalResults)
+        setPage(1)
+      }
+    } catch (err) {
+      console.error('fetch error', err)
     }
   } 
 
   let fetchData = async() => {
-    setPage(page+1);
-    let response = await fetch(`https://newsapi.org/v2/everything?q=${q}&page=${page}&pageSize=${size}&sortBy=publishedA&language=${language}&apiKey=710e24d8e72f42ddbe3298d0d003c091&page=${page}`)
+    try {
+      const nextPage = page + 1
+      const url = `/api/news?q=${encodeURIComponent(q)}&page=${nextPage}&pageSize=${size}&language=${language}`
+      let response = await fetch(url)
       response = await response.json()
-      if(response.articles){
-        setArticles(articles.concat(response.articles.filter((x) => x.title != "[Removed]")))
+      if (response.articles) {
+        setArticles((prev) => prev.concat(response.articles.filter((x) => x.title !== "[Removed]")))
+        setPage(nextPage)
       }
+    } catch (err) {
+      console.error('fetch error', err)
+    }
   }
 
   useEffect(() => {
