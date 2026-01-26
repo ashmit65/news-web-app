@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import NewsItem from './NewsItem'
+import NewsItemSkeleton from './NewsItemSkeleton'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import Navbar from './Navbar'
 import Footer from './Footer'
@@ -11,11 +12,14 @@ export default function Home({ q }) {
   const [totalResults, setTotalResults] = useState(0)
   const size = 18
   const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(true)
 
   async function getAPIData() {
     try {
-  const url = `/api/news?q=${encodeURIComponent(q)}&pageSize=${size}&language=${language}`
-  const res = await fetch(url)
+      setLoading(true)
+      setPage(1)
+      const url = `/api/news?q=${encodeURIComponent(q)}&pageSize=${size}&language=${language}`
+      const res = await fetch(url)
       const data = await res.json()
       if (data.articles) {
         setArticles(data.articles.filter((x) => x.title !== '[Removed]'))
@@ -23,6 +27,8 @@ export default function Home({ q }) {
       }
     } catch (err) {
       console.error(err)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -53,13 +59,23 @@ export default function Home({ q }) {
       <Navbar />
       <div className="container-fluid my-3">
         <h5 className="background text-center p-2">{q} News Articles</h5>
-        <InfiniteScroll dataLength={articles.length} next={fetchData} hasMore={articles.length < totalResults} loader={<div className="my-3 text-center"><div className="spinner-border" role="status"><span className="visually-hidden">Loading...</span></div></div>}>
+        
+        {/* ✅ INITIAL LOADING SKELETON */}
+        {loading ? (
           <div className="row">
-            {articles.map((item, index) => (
-              <NewsItem key={index} source={item.source} title={item.title} description={item.description} url={item.url} pic={item.urlToImage} date={item.publishedAt} />
+            {Array.from({ length: 18 }).map((_, i) => (
+              <NewsItemSkeleton key={i} />
             ))}
           </div>
-        </InfiniteScroll>
+        ) : (
+          <InfiniteScroll dataLength={articles.length} next={fetchData} hasMore={articles.length < totalResults} loader={<div className="my-3 text-center"><div className="spinner-border" role="status"><span className="visually-hidden">Loading...</span></div></div>}>
+            <div className="row">
+              {articles.map((item, index) => (
+                <NewsItem key={index} source={item.source} title={item.title} description={item.description} url={item.url} pic={item.urlToImage} date={item.publishedAt} />
+              ))}
+            </div>
+          </InfiniteScroll>
+        )}
       </div>
       <Footer />
     </>
