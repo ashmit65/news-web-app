@@ -1,6 +1,11 @@
 .background{
-    background:linear-gradient(to right,rgb(82, 1, 82),rgb(126, 5, 192),blueviolet);
-    color:white
+    background: linear-gradient(to right, rgb(15, 70, 76)
+
+
+    , rgb(200, 223, 218)
+
+    );
+    color: white;
 }
 
 .card-title {
